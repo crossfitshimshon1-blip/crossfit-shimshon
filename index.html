@@ -188,51 +188,124 @@
     .faq-panel > div { overflow: hidden; }
     .faq-icon { transition: transform .35s cubic-bezier(.22,1,.36,1); }
     .faq-item[aria-expanded-host="true"] .faq-icon { transform: rotate(45deg); }
-    /* ── Schedule (static weekly timetable) ───────────────── */
-    .sch { margin-top: 3rem; }
-    .sch-wod   { --tag: #F15A24; }
-    .sch-skill { --tag: #1B2B8F; }
-    .sch-base  { --tag: #0E9F6E; }
-    .sch-youth { --tag: #C026D3; }
-    .sch-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; margin: 1rem 0 1.5rem; font-size: .85rem; font-weight: 600; color: rgb(var(--c-muted)); }
-    .sch-legend li { display: inline-flex; align-items: center; gap: .45rem; }
-    .sch-dot { width: .7rem; height: .7rem; border-radius: .2rem; background: var(--tag); }
-    .sch-grid { display: grid; gap: 1rem; }
-    .sch-day { border: 1px solid rgb(var(--c-line)); border-radius: 1.25rem; background: rgb(var(--c-base)); padding: 1rem; }
-    .sch-day-title { margin-bottom: .75rem; text-align: center; font-family: Heebo, Assistant, sans-serif; font-size: 1.15rem; font-weight: 900; color: rgb(var(--c-fg)); }
-    .sch-list { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-    .sch-slot { position: relative; display: flex; flex-direction: column; gap: .15rem; overflow: hidden; border: 1px solid rgb(var(--c-line)); border-radius: .85rem; background: rgb(var(--c-surface)); padding: .7rem .85rem .7rem .7rem; border-inline-start: 4px solid var(--tag); box-shadow: 0 1px 2px rgb(12 18 48 / .04); transition: transform .2s ease, box-shadow .2s ease; }
-    .sch-slot:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgb(12 18 48 / .35); }
-    .sch-time { align-self: flex-start; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; color: var(--tag); font-variant-numeric: tabular-nums; }
-    .sch-name { align-self: flex-start; font-weight: 800; font-size: 1rem; line-height: 1.25; color: rgb(var(--c-fg)); }
-    .sch-coach { font-size: .8rem; font-weight: 500; color: rgb(var(--c-muted)); }
-    .sch-note { margin-top: 1.25rem; text-align: center; font-size: .875rem; color: rgb(var(--c-muted)); }
-    /* phones/tablets: each day is a clean one-column list — workout + time per row, no coach */
-    @media (max-width: 1023.98px) {
-      .sch-grid { gap: .85rem; }
-      .sch-day { padding: .9rem 1rem .4rem; }
-      .sch-day-title { margin-bottom: .35rem; padding-bottom: .6rem; border-bottom: 2px solid rgb(var(--c-line)); text-align: start; font-size: 1.2rem; }
-      .sch-list { display: block; }
-      .sch-slot { flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem; border: 0; border-bottom: 1px solid rgb(var(--c-line)); border-radius: 0; background: none; box-shadow: none; padding: .7rem 0; }
-      .sch-slot:last-child { border-bottom: 0; }
-      .sch-slot:hover { transform: none; box-shadow: none; }
-      .sch-slot::before { content: ""; width: .6rem; height: .6rem; flex: none; border-radius: .15rem; background: var(--tag); }
-      .sch-name { flex: 1; align-self: center; font-size: 1rem; text-align: start; }
-      .sch-name[dir="ltr"] { direction: rtl; }
-      .sch-time { order: 2; align-self: center; font-size: 1.1rem; white-space: nowrap; }
-      .sch-coach { display: none; }
-    }
-    @media (min-width: 1024px) {
-      .sch-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; align-items: start; }
-      .sch-day { padding: .75rem .55rem; border-radius: 1rem; }
-      .sch-day[data-day="5"], .sch-day[data-day="6"] { background: rgb(var(--c-surface-2)); }
-      .sch-list { grid-template-columns: 1fr; gap: .45rem; }
-      .sch-slot { padding: .55rem .6rem; }
-      .sch-time { font-size: .95rem; }
-      .sch-name { font-size: .88rem; }
-      .sch-coach { font-size: .72rem; }
-    }
-    @media (prefers-reduced-motion: reduce) { .sch-slot, .sch-slot:hover { transition: none; transform: none; } }
+    /* ── Schedule: day tabs + workout-type filter (CSS-only via :has; JS only marks today) ── */
+.cfs-sch{--cfs-navy:#00005A;--cfs-ink:#0E1030;--cfs-orange:#F15A24;--cfs-line:#e4e6f2;--cfs-muted:#5d6080;
+  --c-wod:#F15A24;--c-skill:#2b2fb8;--c-base:#12a37a;--c-youth:#b43fd1;
+  font-family:Heebo,Assistant,Arial,sans-serif;color:var(--cfs-ink);background:#f4f5fb;padding:72px 16px}
+.cfs-sch *{box-sizing:border-box}
+.cfs-r{position:absolute;opacity:0;pointer-events:none}
+.cfs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cfs-wrap{max-width:860px;margin:0 auto}
+.cfs-eyebrow{margin:0;color:var(--cfs-orange);font-weight:800;letter-spacing:.04em;font-size:15px;text-align:center}
+.cfs-title{margin:6px 0 10px;font-size:clamp(32px,6vw,48px);font-weight:900;text-align:center;line-height:1.1}
+.cfs-lead{margin:0 auto 28px;max-width:560px;text-align:center;color:var(--cfs-muted);font-size:17px;line-height:1.6}
+.cfs-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.cfs-tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border:1.5px solid var(--cfs-line);border-radius:14px;background:#fff;cursor:pointer;transition:.15s;position:relative;user-select:none}
+.cfs-tab:hover{border-color:var(--cfs-navy)}
+.cfs-tab-s{display:none;font-weight:800;font-size:18px}
+.cfs-tab-l{font-weight:800;font-size:17px}
+.cfs-tab-n{font-size:12px;color:var(--cfs-muted)}
+.cfs-tab.is-today::after{content:"היום";position:absolute;top:-9px;inset-inline-start:50%;transform:translateX(50%);background:var(--cfs-orange);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px}
+.cfs-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 22px}
+.cfs-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;border:1.5px solid var(--cfs-line);background:#fff;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.cfs-dot{width:9px;height:9px;border-radius:50%;background:var(--cfs-muted)}
+.c-wod .cfs-dot{background:var(--c-wod)}.c-skill .cfs-dot{background:var(--c-skill)}.c-base .cfs-dot{background:var(--c-base)}.c-youth .cfs-dot{background:var(--c-youth)}
+.c-all .cfs-dot{background:conic-gradient(var(--c-wod) 0 25%,var(--c-skill) 0 50%,var(--c-base) 0 75%,var(--c-youth) 0)}
+.cfs-board{background:#fff;border:1px solid var(--cfs-line);border-radius:20px;padding:8px 20px 14px;box-shadow:0 10px 30px rgba(0,0,90,.06)}
+.cfs-panel{display:none}
+.cfs-part{margin:18px 0 6px;font-size:13px;font-weight:800;color:var(--cfs-muted);letter-spacing:.03em}
+.cfs-list{list-style:none;margin:0;padding:0}
+.cfs-slot{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border-inline-start:4px solid var(--c-wod);background:#fafbff;margin-bottom:8px}
+.cfs-slot.t-skill{border-color:var(--c-skill)}.cfs-slot.t-base{border-color:var(--c-base)}.cfs-slot.t-youth{border-color:var(--c-youth)}
+.cfs-time{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.cfs-time b{font-size:19px;font-weight:800}
+.cfs-time span{font-size:19px;font-weight:800;color:var(--cfs-ink)}
+.cfs-what{display:flex;flex-direction:column;min-width:0}
+.cfs-name{font-weight:800;font-size:16px}
+.cfs-sub{font-size:13px;color:var(--cfs-muted)}
+.cfs-coach{font-size:14px;color:var(--cfs-muted);white-space:nowrap}
+.cfs-empty{display:none;margin:22px 0 10px;text-align:center;color:var(--cfs-muted)}
+.cfs-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:18px 22px;border-radius:18px;background:var(--cfs-navy);color:#fff}
+.cfs-cta-txt{display:flex;flex-direction:column;gap:2px}
+.cfs-cta-txt strong{font-size:18px}
+.cfs-cta-txt span{font-size:14px;color:#c9cbf5}
+.cfs-btn{flex-shrink:0;background:var(--cfs-orange);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:12px;font-size:16px}
+.cfs-btn:hover{filter:brightness(1.07)}
+.cfs-note{margin:14px 0 0;text-align:center;font-size:13px;color:var(--cfs-muted)}
+@media (max-width:640px){
+ .cfs-sch{padding:56px 12px}
+ .cfs-tabs{gap:5px}
+ .cfs-tab{padding:9px 2px;border-radius:11px}
+ .cfs-tab-l{display:none}
+ .cfs-tab-s{display:block}
+ .cfs-filters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none}
+ .cfs-chip{white-space:nowrap}
+ .cfs-board{padding:4px 10px 10px;border-radius:16px}
+ .cfs-slot{grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 12px;padding:10px 12px}
+ .cfs-time{grid-row:1 / span 2}
+ .cfs-time b{display:block;font-size:18px}
+ .cfs-time span{display:block;margin:0;font-size:18px}
+ .cfs-coach{font-size:13px}
+ .cfs-cta{flex-direction:column;align-items:stretch;text-align:center}
+}
+.cfs-sch:has(#cfs-d0:checked) .cfs-panel[data-d="0"]{display:block}
+.cfs-sch:has(#cfs-d0:checked) .cfs-tab[data-d="0"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d0:checked) .cfs-tab[data-d="0"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-d1:checked) .cfs-panel[data-d="1"]{display:block}
+.cfs-sch:has(#cfs-d1:checked) .cfs-tab[data-d="1"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d1:checked) .cfs-tab[data-d="1"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-d2:checked) .cfs-panel[data-d="2"]{display:block}
+.cfs-sch:has(#cfs-d2:checked) .cfs-tab[data-d="2"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d2:checked) .cfs-tab[data-d="2"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-d3:checked) .cfs-panel[data-d="3"]{display:block}
+.cfs-sch:has(#cfs-d3:checked) .cfs-tab[data-d="3"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d3:checked) .cfs-tab[data-d="3"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-d4:checked) .cfs-panel[data-d="4"]{display:block}
+.cfs-sch:has(#cfs-d4:checked) .cfs-tab[data-d="4"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d4:checked) .cfs-tab[data-d="4"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-d5:checked) .cfs-panel[data-d="5"]{display:block}
+.cfs-sch:has(#cfs-d5:checked) .cfs-tab[data-d="5"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d5:checked) .cfs-tab[data-d="5"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-d6:checked) .cfs-panel[data-d="6"]{display:block}
+.cfs-sch:has(#cfs-d6:checked) .cfs-tab[data-d="6"]{background:var(--cfs-navy);color:#fff;border-color:var(--cfs-navy)}
+.cfs-sch:has(#cfs-d6:checked) .cfs-tab[data-d="6"] .cfs-tab-n{color:#c9cbf5}
+.cfs-sch:has(#cfs-f-wod:checked) .cfs-slot:not(.t-wod){display:none}
+.cfs-sch:has(#cfs-f-wod:checked) .cfs-group:not(:has(.t-wod)){display:none}
+.cfs-sch:has(#cfs-f-wod:checked) .cfs-panel:not(:has(.t-wod)) .cfs-empty{display:block}
+.cfs-sch:has(#cfs-f-wod:checked) .cfs-chip.c-wod{background:var(--cfs-ink);color:#fff;border-color:var(--cfs-ink)}
+.cfs-sch:has(#cfs-f-skill:checked) .cfs-slot:not(.t-skill){display:none}
+.cfs-sch:has(#cfs-f-skill:checked) .cfs-group:not(:has(.t-skill)){display:none}
+.cfs-sch:has(#cfs-f-skill:checked) .cfs-panel:not(:has(.t-skill)) .cfs-empty{display:block}
+.cfs-sch:has(#cfs-f-skill:checked) .cfs-chip.c-skill{background:var(--cfs-ink);color:#fff;border-color:var(--cfs-ink)}
+.cfs-sch:has(#cfs-f-base:checked) .cfs-slot:not(.t-base){display:none}
+.cfs-sch:has(#cfs-f-base:checked) .cfs-group:not(:has(.t-base)){display:none}
+.cfs-sch:has(#cfs-f-base:checked) .cfs-panel:not(:has(.t-base)) .cfs-empty{display:block}
+.cfs-sch:has(#cfs-f-base:checked) .cfs-chip.c-base{background:var(--cfs-ink);color:#fff;border-color:var(--cfs-ink)}
+.cfs-sch:has(#cfs-f-youth:checked) .cfs-slot:not(.t-youth){display:none}
+.cfs-sch:has(#cfs-f-youth:checked) .cfs-group:not(:has(.t-youth)){display:none}
+.cfs-sch:has(#cfs-f-youth:checked) .cfs-panel:not(:has(.t-youth)) .cfs-empty{display:block}
+.cfs-sch:has(#cfs-f-youth:checked) .cfs-chip.c-youth{background:var(--cfs-ink);color:#fff;border-color:var(--cfs-ink)}
+.cfs-dash{font-style:normal;margin:0 3px}
+@media (max-width:640px){.cfs-dash{display:none}}
+/* site integration: match neighbouring sections, keyboard focus on the hidden radios */
+.cfs-sch{position:relative;border-top:1px solid rgb(var(--c-line))}
+.cfs-sch:has(#cfs-d0:focus-visible) .cfs-tab[data-d="0"],.cfs-sch:has(#cfs-d1:focus-visible) .cfs-tab[data-d="1"],
+.cfs-sch:has(#cfs-d2:focus-visible) .cfs-tab[data-d="2"],.cfs-sch:has(#cfs-d3:focus-visible) .cfs-tab[data-d="3"],
+.cfs-sch:has(#cfs-d4:focus-visible) .cfs-tab[data-d="4"],.cfs-sch:has(#cfs-d5:focus-visible) .cfs-tab[data-d="5"],
+.cfs-sch:has(#cfs-d6:focus-visible) .cfs-tab[data-d="6"],.cfs-sch:has(#cfs-f-all:focus-visible) .cfs-chip.c-all,
+.cfs-sch:has(#cfs-f-wod:focus-visible) .cfs-chip.c-wod,.cfs-sch:has(#cfs-f-skill:focus-visible) .cfs-chip.c-skill,
+.cfs-sch:has(#cfs-f-base:focus-visible) .cfs-chip.c-base,.cfs-sch:has(#cfs-f-youth:focus-visible) .cfs-chip.c-youth{outline:2px solid #F15A24;outline-offset:3px}
+.cfs-sch:has(#cfs-f-all:checked) .cfs-chip.c-all{background:var(--cfs-ink);color:#fff;border-color:var(--cfs-ink)}
+    /* ── About gallery: wide / three portraits / wide ── */
+    .about-gal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .about-ph { position: relative; margin: 0; overflow: hidden; border-radius: 1rem; border: 1px solid rgb(var(--c-line)); background: #30365A; }
+    .about-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .about-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,6,52,0) 55%, rgba(4,6,52,.38)); pointer-events: none; }
+    .about-wide { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+    .about-tall { aspect-ratio: 4 / 5; }
+    .about-gal > .about-tall:nth-child(3) { transform: translateY(1.25rem); }
+    .about-gal > .about-wide:last-child { margin-top: 1.25rem; }
+    @media (min-width: 640px) { .about-gal { gap: 1rem; } .about-ph { border-radius: 1.25rem; } }
 
     /* tab + toggle active states */
     .tab[aria-selected="true"] { background: var(--primary); color: #0E1030; box-shadow: 0 8px 20px -8px rgba(241,90,36,.6); }
@@ -509,12 +582,13 @@
       <div class="glow-orb right-[-160px] top-20 h-[380px] w-[380px] bg-primary/40"></div>
       <div class="relative z-10 mx-auto max-w-content px-4 sm:px-6">
         <div class="grid items-center gap-12 lg:grid-cols-2">
-          <!-- gallery -->
-          <div class="grid grid-cols-2 gap-4 is-visible" data-reveal="">
-            <div aria-label="מתאמן מרים מוט במהלך אימון" class="photo ring-gradient aspect-[3/4] rounded-2xl border border-line" role="img" style="background-image:linear-gradient(180deg, rgba(4,6,52,0) 55%, rgba(4,6,52,.38)), url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&amp;w=800&amp;auto=format&amp;fit=crop');"></div>
-            <div aria-label="ארגז משקולות ואביזרי אימון בבוקס" class="photo ring-gradient mt-8 aspect-[3/4] rounded-2xl border border-line" role="img" style="background-image:linear-gradient(180deg, rgba(4,6,52,0) 55%, rgba(4,6,52,.38)), url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&amp;w=800&amp;auto=format&amp;fit=crop');"></div>
-            <div aria-label="קבוצת מתאמנים באימון משותף" class="photo ring-gradient aspect-[3/4] rounded-2xl border border-line" role="img" style="background-image:linear-gradient(180deg, rgba(4,6,52,0) 55%, rgba(4,6,52,.38)), url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&amp;w=800&amp;auto=format&amp;fit=crop');"></div>
-            <div aria-label="מתאמנת מבצעת תרגיל כוח" class="photo ring-gradient mt-8 aspect-[3/4] rounded-2xl border border-line" role="img" style="background-image:linear-gradient(180deg, rgba(4,6,52,0) 55%, rgba(4,6,52,.38)), url('https://images.unsplash.com/photo-1605296867304-46d5465a13f1?q=80&amp;w=800&amp;auto=format&amp;fit=crop');"></div>
+          <!-- gallery — real club photos (Shimshon Games 2026) -->
+          <div class="about-gal is-visible" data-reveal="">
+            <figure class="about-ph about-wide ring-gradient"><img src="PHOTO/about/team-1200.webp" srcset="PHOTO/about/team-640.webp 640w, PHOTO/about/team-1200.webp 1200w" sizes="(min-width:1024px) 45vw, 92vw" width="1200" height="800" alt="מתאמנים ומתאמנות של קרוספיט שמשון מחייכים יחד בבוקס בחולצות Shimshon Games" loading="lazy" decoding="async"></figure>
+            <figure class="about-ph about-tall ring-gradient"><img src="PHOTO/about/hug-800.webp" srcset="PHOTO/about/hug-400.webp 400w, PHOTO/about/hug-800.webp 800w" sizes="(min-width:1024px) 15vw, 31vw" width="800" height="1000" alt="שתי מתאמנות מתחבקות ומחייכות באירוע Shimshon Games" loading="lazy" decoding="async"></figure>
+            <figure class="about-ph about-tall ring-gradient"><img src="PHOTO/about/lift-800.webp" srcset="PHOTO/about/lift-400.webp 400w, PHOTO/about/lift-800.webp 800w" sizes="(min-width:1024px) 15vw, 31vw" width="800" height="1000" alt="מתאמן מרים מוט משקולות מעל הראש מול קהל מעודד" loading="lazy" decoding="async"></figure>
+            <figure class="about-ph about-tall ring-gradient"><img src="PHOTO/about/deadlift-800.webp" srcset="PHOTO/about/deadlift-400.webp 400w, PHOTO/about/deadlift-800.webp 800w" sizes="(min-width:1024px) 15vw, 31vw" width="800" height="1000" alt="מתאמן מתכונן להרמת מוט משקולות בבוקס של קרוספיט שמשון" loading="lazy" decoding="async"></figure>
+            <figure class="about-ph about-wide ring-gradient"><img src="PHOTO/about/ropes-1200.webp" srcset="PHOTO/about/ropes-640.webp 640w, PHOTO/about/ropes-1200.webp 1200w" sizes="(min-width:1024px) 45vw, 92vw" width="1200" height="800" alt="מתאמנים גוררים משקולות בחבלים על דשא סינתטי בתחרות Shimshon Games" loading="lazy" decoding="async"></figure>
           </div>
 
           <!-- text -->
@@ -731,353 +805,26 @@
       </div>
     </section>
 
-    <!-- ════════ SCHEDULE (static weekly timetable — Open Gym + basketball group intentionally omitted; mobile = one-column list per day) ════════ -->
-    <section class="relative overflow-hidden border-t border-line bg-surface py-24 sm:py-28" id="schedule">
-      <div class="glow-orb right-1/3 top-0 h-[320px] w-[320px] bg-primary/20"></div>
-      <div class="relative z-10 mx-auto max-w-content px-4 sm:px-6">
-        <div class="mx-auto max-w-2xl text-center is-visible" data-reveal="">
-          <span class="eyebrow text-sm font-bold uppercase text-primary-fg">WEEKLY SCHEDULE</span>
-          <h2 class="mt-3 font-display text-4xl font-extrabold uppercase text-fg sm:text-5xl">לוח אימונים שבועי</h2>
-          <p class="mt-4 text-lg text-muted-fg">כל שיעורי השבוע במקום אחד. ההרשמה לאימונים מתבצעת באפליקציית Arbox.</p>
-        </div>
-
-        <div class="sch is-visible" id="schWeek" data-reveal="">
-          <ul class="sch-legend" aria-label="מקרא סוגי אימונים">
-            <li class="sch-wod"><span class="sch-dot" aria-hidden="true"></span>WOD</li>
-            <li class="sch-skill"><span class="sch-dot" aria-hidden="true"></span>כוח, סיבולת ומיומנות</li>
-            <li class="sch-base"><span class="sch-dot" aria-hidden="true"></span>יסודות למתחילים</li>
-            <li class="sch-youth"><span class="sch-dot" aria-hidden="true"></span>ילדים ונוער</li>
-          </ul>
-          <div class="sch-grid">
-          <div class="sch-day" id="sch-day-sun" data-day="0">
-            <h3 class="sch-day-title">ראשון</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">06:00–07:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבי קלצל</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">07:00–08:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבי קלצל</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">08:15–09:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבי קלצל</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">09:15–10:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבי קלצל</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">16:00–17:00</span>
-                <span class="sch-name">נוער</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">17:00–18:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">18:00–19:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-              <li class="sch-slot sch-base">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name">יסודות 1</span>
-                <span class="sch-coach">סימונה הרצברג</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name" dir="ltr">Endurance</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name">קליסטניקס</span>
-                <span class="sch-coach">ענבל בן־זאב</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">21:00–22:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-            </ul>
-          </div>
-          <div class="sch-day" id="sch-day-mon" data-day="1">
-            <h3 class="sch-day-title">שני</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">08:15–09:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">09:15–10:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">16:00–17:00</span>
-                <span class="sch-name">נוער</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">16:10–17:00</span>
-                <span class="sch-name">ילדים <span dir="ltr">9–11</span></span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">17:00–18:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">17:10–18:00</span>
-                <span class="sch-name">ילדים <span dir="ltr">6–8</span></span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">18:00–19:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name" dir="ltr">Strength</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">21:00–22:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-            </ul>
-          </div>
-          <div class="sch-day" id="sch-day-tue" data-day="2">
-            <h3 class="sch-day-title">שלישי</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">06:00–07:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">ענבל בן־זאב</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">07:00–08:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">ענבל בן־זאב</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">08:15–09:15</span>
-                <span class="sch-name">קליסטניקס</span>
-                <span class="sch-coach">ענבל בן־זאב</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">17:00–18:00</span>
-                <span class="sch-name">נוער</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">18:00–19:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name" dir="ltr">Endurance</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-base">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name">יסודות 2</span>
-                <span class="sch-coach">סימונה הרצברג</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">21:00–22:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-            </ul>
-          </div>
-          <div class="sch-day" id="sch-day-wed" data-day="3">
-            <h3 class="sch-day-title">רביעי</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">08:15–09:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">16:00–17:00</span>
-                <span class="sch-name">נוער</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">16:10–17:00</span>
-                <span class="sch-name">ילדים <span dir="ltr">9–11</span></span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">17:00–18:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">17:10–18:00</span>
-                <span class="sch-name">ילדים <span dir="ltr">6–8</span></span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">18:00–19:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">סימונה הרצברג</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">סימונה הרצברג</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">21:00–22:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">סימונה הרצברג</span>
-              </li>
-            </ul>
-          </div>
-          <div class="sch-day" id="sch-day-thu" data-day="4">
-            <h3 class="sch-day-title">חמישי</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">06:00–07:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">07:00–08:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">08:15–09:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">09:15–10:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אוולין וולך</span>
-              </li>
-              <li class="sch-slot sch-youth">
-                <span class="sch-time" dir="ltr">16:00–17:00</span>
-                <span class="sch-name">נוער</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">17:00–18:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">שימי פרץ</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">18:00–19:00</span>
-                <span class="sch-name" dir="ltr">Strength</span>
-                <span class="sch-coach">אבירם גרטי</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבירם גרטי</span>
-              </li>
-              <li class="sch-slot sch-skill">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name" dir="ltr">Weightlifting / Skills</span>
-                <span class="sch-coach">אבירם גרטי</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">21:00–22:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבירם גרטי</span>
-              </li>
-            </ul>
-          </div>
-          <div class="sch-day" id="sch-day-fri" data-day="5">
-            <h3 class="sch-day-title">שישי</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">07:15–08:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">08:15–09:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">09:15–10:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">טניה אוסטלוב</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">10:15–11:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבי קלצל</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">12:15–13:15</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">אבי קלצל</span>
-              </li>
-            </ul>
-          </div>
-          <div class="sch-day" id="sch-day-sat" data-day="6">
-            <h3 class="sch-day-title">שבת</h3>
-            <ul class="sch-list">
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">18:00–19:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">סטיבן וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">19:00–20:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">סטיבן וולך</span>
-              </li>
-              <li class="sch-slot sch-wod">
-                <span class="sch-time" dir="ltr">20:00–21:00</span>
-                <span class="sch-name" dir="ltr">WOD</span>
-                <span class="sch-coach">סטיבן וולך</span>
-              </li>
-            </ul>
-          </div>
-          </div>
-          <p class="sch-note">* המערכת עשויה להשתנות בחגים ובשבועות מיוחדים. לשיעור ניסיון או לשאלות — <a class="font-bold text-primary-fg underline-offset-4 hover:underline" href="#contact">צרו קשר</a>.</p>
-        </div>
-      </div>
+    <!-- ════════ SCHEDULE — tab per day + filter by workout type (Open Gym + basketball intentionally omitted) ════════ -->
+    <section class="cfs-sch" id="schedule" dir="rtl">
+<input class="cfs-r" type="radio" name="cfs-day" id="cfs-d0" checked><input class="cfs-r" type="radio" name="cfs-day" id="cfs-d1"><input class="cfs-r" type="radio" name="cfs-day" id="cfs-d2"><input class="cfs-r" type="radio" name="cfs-day" id="cfs-d3"><input class="cfs-r" type="radio" name="cfs-day" id="cfs-d4"><input class="cfs-r" type="radio" name="cfs-day" id="cfs-d5"><input class="cfs-r" type="radio" name="cfs-day" id="cfs-d6"><input class="cfs-r" type="radio" name="cfs-flt" id="cfs-f-all" checked><input class="cfs-r" type="radio" name="cfs-flt" id="cfs-f-wod"><input class="cfs-r" type="radio" name="cfs-flt" id="cfs-f-skill"><input class="cfs-r" type="radio" name="cfs-flt" id="cfs-f-base"><input class="cfs-r" type="radio" name="cfs-flt" id="cfs-f-youth">
+<div class="cfs-wrap">
+  <p class="cfs-eyebrow">מערכת שעות</p>
+  <h2 class="cfs-title">מתי מתאמנים?</h2>
+  <p class="cfs-lead">בחרו יום וסוג אימון. כל אימון נמשך 60 דקות ומתאים לכל רמה. המאמן מתאים את התרגילים בשבילכם.</p>
+  <div class="cfs-tabs" role="tablist" aria-label="ימי השבוע"><label for="cfs-d0" class="cfs-tab" data-d="0"><span class="cfs-tab-s">א׳</span><span class="cfs-tab-l">ראשון</span></label><label for="cfs-d1" class="cfs-tab" data-d="1"><span class="cfs-tab-s">ב׳</span><span class="cfs-tab-l">שני</span></label><label for="cfs-d2" class="cfs-tab" data-d="2"><span class="cfs-tab-s">ג׳</span><span class="cfs-tab-l">שלישי</span></label><label for="cfs-d3" class="cfs-tab" data-d="3"><span class="cfs-tab-s">ד׳</span><span class="cfs-tab-l">רביעי</span></label><label for="cfs-d4" class="cfs-tab" data-d="4"><span class="cfs-tab-s">ה׳</span><span class="cfs-tab-l">חמישי</span></label><label for="cfs-d5" class="cfs-tab" data-d="5"><span class="cfs-tab-s">ו׳</span><span class="cfs-tab-l">שישי</span></label><label for="cfs-d6" class="cfs-tab" data-d="6"><span class="cfs-tab-s">ש׳</span><span class="cfs-tab-l">שבת</span></label></div>
+  <div class="cfs-filters" aria-label="סינון לפי סוג אימון"><label for="cfs-f-all" class="cfs-chip c-all"><span class="cfs-dot"></span>הכל</label><label for="cfs-f-wod" class="cfs-chip c-wod"><span class="cfs-dot"></span>קרוספיט (WOD)</label><label for="cfs-f-skill" class="cfs-chip c-skill"><span class="cfs-dot"></span>כוח, סיבולת ומיומנות</label><label for="cfs-f-base" class="cfs-chip c-base"><span class="cfs-dot"></span>מתחילים</label><label for="cfs-f-youth" class="cfs-chip c-youth"><span class="cfs-dot"></span>ילדים ונוער</label></div>
+  <div class="cfs-board"><div class="cfs-panel" data-d="0" role="tabpanel" aria-label="יום ראשון"><h3 class="cfs-sr">יום ראשון</h3><div class="cfs-group"><h4 class="cfs-part">בוקר</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>06:00</b><span><i class="cfs-dash">–</i>07:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבי קלצל</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>07:00</b><span><i class="cfs-dash">–</i>08:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבי קלצל</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>08:15</b><span><i class="cfs-dash">–</i>09:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבי קלצל</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>09:15</b><span><i class="cfs-dash">–</i>10:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבי קלצל</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">צהריים ואחר הצהריים</h4><ul class="cfs-list"><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>16:00</b><span><i class="cfs-dash">–</i>17:00</span></span><span class="cfs-what"><span class="cfs-name">נוער</span><span class="cfs-sub">גילאי 12–16</span></span><span class="cfs-coach">שימי פרץ</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">ערב</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>17:00</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>18:00</b><span><i class="cfs-dash">–</i>19:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">טניה אוסטלוב</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">טניה אוסטלוב</span></li><li class="cfs-slot t-base"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">יסודות 1</span><span class="cfs-sub">קורס למתחילים · מפגש 1</span></span><span class="cfs-coach">סימונה הרצברג</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">Endurance</span><span class="cfs-sub">אימון סיבולת</span></span><span class="cfs-coach">טניה אוסטלוב</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">Calisthenics</span><span class="cfs-sub">אימון משקל גוף</span></span><span class="cfs-coach">ענבל בן־זאב</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>21:00</b><span><i class="cfs-dash">–</i>22:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">טניה אוסטלוב</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום ראשון. נסו יום אחר או הציגו את כל האימונים.</p></div><div class="cfs-panel" data-d="1" role="tabpanel" aria-label="יום שני"><h3 class="cfs-sr">יום שני</h3><div class="cfs-group"><h4 class="cfs-part">בוקר</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>08:15</b><span><i class="cfs-dash">–</i>09:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>09:15</b><span><i class="cfs-dash">–</i>10:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">צהריים ואחר הצהריים</h4><ul class="cfs-list"><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>16:00</b><span><i class="cfs-dash">–</i>17:00</span></span><span class="cfs-what"><span class="cfs-name">נוער</span><span class="cfs-sub">גילאי 12–16</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>16:10</b><span><i class="cfs-dash">–</i>17:00</span></span><span class="cfs-what"><span class="cfs-name">ילדים 9–12</span><span class="cfs-sub">קרוספיט ילדים</span></span><span class="cfs-coach">אוולין וולך</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">ערב</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>17:00</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>17:10</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">ילדים 6–9</span><span class="cfs-sub">קרוספיט ילדים</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>18:00</b><span><i class="cfs-dash">–</i>19:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">Strength</span><span class="cfs-sub">אימון כוח</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>21:00</b><span><i class="cfs-dash">–</i>22:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום שני. נסו יום אחר או הציגו את כל האימונים.</p></div><div class="cfs-panel" data-d="2" role="tabpanel" aria-label="יום שלישי"><h3 class="cfs-sr">יום שלישי</h3><div class="cfs-group"><h4 class="cfs-part">בוקר</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>06:00</b><span><i class="cfs-dash">–</i>07:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">ענבל בן־זאב</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>07:00</b><span><i class="cfs-dash">–</i>08:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">ענבל בן־זאב</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>08:15</b><span><i class="cfs-dash">–</i>09:15</span></span><span class="cfs-what"><span class="cfs-name">Calisthenics</span><span class="cfs-sub">אימון משקל גוף</span></span><span class="cfs-coach">ענבל בן־זאב</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">ערב</h4><ul class="cfs-list"><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>17:00</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">נוער</span><span class="cfs-sub">גילאי 12–16</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>18:00</b><span><i class="cfs-dash">–</i>19:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">Endurance</span><span class="cfs-sub">אימון סיבולת</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-base"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">יסודות 2</span><span class="cfs-sub">קורס למתחילים · מפגש 2</span></span><span class="cfs-coach">סימונה הרצברג</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>21:00</b><span><i class="cfs-dash">–</i>22:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום שלישי. נסו יום אחר או הציגו את כל האימונים.</p></div><div class="cfs-panel" data-d="3" role="tabpanel" aria-label="יום רביעי"><h3 class="cfs-sr">יום רביעי</h3><div class="cfs-group"><h4 class="cfs-part">בוקר</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>08:15</b><span><i class="cfs-dash">–</i>09:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">צהריים ואחר הצהריים</h4><ul class="cfs-list"><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>16:00</b><span><i class="cfs-dash">–</i>17:00</span></span><span class="cfs-what"><span class="cfs-name">נוער</span><span class="cfs-sub">גילאי 12–16</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>16:10</b><span><i class="cfs-dash">–</i>17:00</span></span><span class="cfs-what"><span class="cfs-name">ילדים 9–12</span><span class="cfs-sub">קרוספיט ילדים</span></span><span class="cfs-coach">אוולין וולך</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">ערב</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>17:00</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>17:10</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">ילדים 6–9</span><span class="cfs-sub">קרוספיט ילדים</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>18:00</b><span><i class="cfs-dash">–</i>19:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">סימונה הרצברג</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">סימונה הרצברג</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>21:00</b><span><i class="cfs-dash">–</i>22:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">סימונה הרצברג</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום רביעי. נסו יום אחר או הציגו את כל האימונים.</p></div><div class="cfs-panel" data-d="4" role="tabpanel" aria-label="יום חמישי"><h3 class="cfs-sr">יום חמישי</h3><div class="cfs-group"><h4 class="cfs-part">בוקר</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>06:00</b><span><i class="cfs-dash">–</i>07:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>07:00</b><span><i class="cfs-dash">–</i>08:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>08:15</b><span><i class="cfs-dash">–</i>09:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>09:15</b><span><i class="cfs-dash">–</i>10:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אוולין וולך</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">צהריים ואחר הצהריים</h4><ul class="cfs-list"><li class="cfs-slot t-youth"><span class="cfs-time" dir="ltr"><b>16:00</b><span><i class="cfs-dash">–</i>17:00</span></span><span class="cfs-what"><span class="cfs-name">נוער</span><span class="cfs-sub">גילאי 12–16</span></span><span class="cfs-coach">שימי פרץ</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">ערב</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>17:00</b><span><i class="cfs-dash">–</i>18:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">שימי פרץ</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>18:00</b><span><i class="cfs-dash">–</i>19:00</span></span><span class="cfs-what"><span class="cfs-name">Strength</span><span class="cfs-sub">אימון כוח</span></span><span class="cfs-coach">אבירם גרטי</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבירם גרטי</span></li><li class="cfs-slot t-skill"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">Weightlifting</span><span class="cfs-sub">הרמת משקולות אולימפית ומיומנויות</span></span><span class="cfs-coach">אבירם גרטי</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>21:00</b><span><i class="cfs-dash">–</i>22:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבירם גרטי</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום חמישי. נסו יום אחר או הציגו את כל האימונים.</p></div><div class="cfs-panel" data-d="5" role="tabpanel" aria-label="יום שישי"><h3 class="cfs-sr">יום שישי</h3><div class="cfs-group"><h4 class="cfs-part">בוקר</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>07:15</b><span><i class="cfs-dash">–</i>08:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">טניה אוסטלוב</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>08:15</b><span><i class="cfs-dash">–</i>09:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">טניה אוסטלוב</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>09:15</b><span><i class="cfs-dash">–</i>10:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">טניה אוסטלוב</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>10:15</b><span><i class="cfs-dash">–</i>11:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבי קלצל</span></li></ul></div><div class="cfs-group"><h4 class="cfs-part">צהריים ואחר הצהריים</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>12:15</b><span><i class="cfs-dash">–</i>13:15</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">אבי קלצל</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום שישי. נסו יום אחר או הציגו את כל האימונים.</p></div><div class="cfs-panel" data-d="6" role="tabpanel" aria-label="יום שבת"><h3 class="cfs-sr">יום שבת</h3><div class="cfs-group"><h4 class="cfs-part">ערב</h4><ul class="cfs-list"><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>18:00</b><span><i class="cfs-dash">–</i>19:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">סטיבן וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>19:00</b><span><i class="cfs-dash">–</i>20:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">סטיבן וולך</span></li><li class="cfs-slot t-wod"><span class="cfs-time" dir="ltr"><b>20:00</b><span><i class="cfs-dash">–</i>21:00</span></span><span class="cfs-what"><span class="cfs-name">WOD</span><span class="cfs-sub">אימון קרוספיט</span></span><span class="cfs-coach">סטיבן וולך</span></li></ul></div><p class="cfs-empty">אין אימונים מהסוג הזה ביום שבת. נסו יום אחר או הציגו את כל האימונים.</p></div></div>
+  <div class="cfs-cta">
+    <div class="cfs-cta-txt"><strong>פעם ראשונה אצלנו?</strong><span>בחרו שעה שנוחה לכם, ואנחנו נשריין לכם מקום באימון ניסיון.</span></div>
+    <a class="cfs-btn" href="#contact">קבעו אימון ניסיון</a>
+  </div>
+  <p class="cfs-note">מתאמנים קבועים נרשמים לאימונים באפליקציית Arbox. המערכת עשויה להשתנות בחגים ובשבועות מיוחדים.</p>
+</div>
+<script>
+/* בוחר אוטומטית את היום הנוכחי (שעון ישראל). רק מסמן לשונית, לא משנה את מבנה הדף */
+(function(){try{var d=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jerusalem"})).getDay();var r=document.getElementById("cfs-d"+d);if(r)r.checked=true;var t=document.querySelector('.cfs-tab[data-d="'+d+'"]');if(t)t.classList.add("is-today");}catch(e){}})();
+</script>
     </section>
 
     <!-- ════════════════════ PRICING ════════════════════ -->
@@ -1141,7 +888,7 @@
           <div style="--plan-bar:#38BDF8;--plan-ink:#0B1240" class="card card-hover flex flex-col overflow-hidden rounded-3xl border border-sky-500/40 bg-surface p-6">
             <div class="plan-head -mx-6 -mt-6 mb-5 border-b border-sky-500/25 bg-sky-500/10 px-6 py-4">
               <h3 class="font-display text-xl font-bold text-sky-400">קרוספיט ילדים</h3>
-              <p class="mt-1 text-sm text-sky-200">גילאי 6–11</p>
+              <p class="mt-1 text-sm text-sky-200">גילאי 6–9 ו-9–12</p>
             </div>
             <div class="flex items-end gap-1">
               <span class="font-display text-4xl font-extrabold text-fg">310</span>
