@@ -531,9 +531,11 @@
             <h2 class="mt-3 font-display text-4xl font-extrabold uppercase text-fg sm:text-5xl">בואו נתחיל</h2>
             <p class="mt-4 max-w-md text-muted-fg">השאירו פרטים ונחזור אליכם לתיאום אימון ניסיון, בדרך כלל תוך יום עסקים אחד.</p>
 
-            <form class="mt-8 space-y-5" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-              <input type="hidden" name="form-name" value="contact" hidden>
-              <p hidden><label>אל תמלאו שדה זה אם אתם בני אדם: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+            <form class="mt-8 space-y-5" name="contact" action="https://api.web3forms.com/submit" method="POST" novalidate>
+              <input type="hidden" name="access_key" value="b1a52a0f-141f-46ea-9809-f350e77389b9" hidden>
+              <input type="hidden" name="subject" value="פנייה חדשה מהאתר – קרוספיט שמשון" hidden>
+              <input type="hidden" name="from_name" value="אתר קרוספיט שמשון" hidden>
+              <p hidden><label>אל תמלאו שדה זה אם אתם בני אדם: <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
               <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label for="name" class="mb-1.5 block text-sm font-bold text-fg-2">שם מלא <span class="text-primary-fg" aria-hidden="true">*</span></label>
@@ -560,7 +562,7 @@
                 שליחה ותיאום אימון
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               </button>
-              <p class="text-xs leading-relaxed text-muted-fg">הפרטים שתמסרו (שם וטלפון – לצורך חזרה אליכם; דוא״ל והודעה – רשות) ישמשו כדי ליצור איתכם קשר ולתאם אימון. שימוש בפרטים לפרסום ולשיווק ייעשה רק אם סימנתם את תיבת האישור, שאינה חובה וניתן לבטל אותה בכל עת. אין חובה חוקית למסור אותם, אך בלעדיהם לא נוכל לחזור אליכם. הטופס מעובד אצל ספק האחסון Netlify. לפרטים ולזכויותיכם (עיון, תיקון ומחיקה) ראו <a class="font-semibold text-fg-2 underline" href="privacy.html">מדיניות הפרטיות</a>.</p>
+              <p class="text-xs leading-relaxed text-muted-fg">הפרטים שתמסרו (שם וטלפון – לצורך חזרה אליכם; דוא״ל והודעה – רשות) ישמשו כדי ליצור איתכם קשר ולתאם אימון. שימוש בפרטים לפרסום ולשיווק ייעשה רק אם סימנתם את תיבת האישור, שאינה חובה וניתן לבטל אותה בכל עת. אין חובה חוקית למסור אותם, אך בלעדיהם לא נוכל לחזור אליכם. הטופס מעובד ונשלח אלינו באמצעות שירות הטפסים Web3Forms. לפרטים ולזכויותיכם (עיון, תיקון ומחיקה) ראו <a class="font-semibold text-fg-2 underline" href="privacy.html">מדיניות הפרטיות</a>.</p>
               <p id="formStatus" role="status" aria-live="polite" class="text-sm text-accent"></p>
             </form>
           </div>
@@ -1180,7 +1182,7 @@
       document.querySelectorAll('main section[id]').forEach(function (s) { spy.observe(s); });
     }
 
-    /* ── Contact form → Netlify Forms (AJAX POST to "/", urlencoded, incl. form-name) ── */
+    /* ── Contact form → Web3Forms (AJAX POST; the access_key hidden field decides the recipient) ── */
     var form = document.querySelector('#contact form');
     var status = document.getElementById('formStatus');
     if (form) {
@@ -1207,15 +1209,20 @@
           if (firstInvalid) firstInvalid.focus();
           return;
         }
-        // Send the lead to Netlify Forms, then show the exact same confirmation.
+        // Send the lead to Web3Forms, then show the exact same confirmation.
         var submitBtn = form.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
-        fetch('/', {
+        var data = new FormData(form);
+        if (!String(data.get('email') || '').trim()) data.delete('email'); // optional field
+        fetch(form.action, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(new FormData(form)).toString()
+          headers: { 'Accept': 'application/json' },
+          body: data
         }).then(function (r) {
-          if (!r.ok) throw new Error(r.status);
+          return r.json().then(function (res) {
+            if (!r.ok || !res.success) throw new Error(r.status);
+          });
+        }).then(function () {
           status.classList.remove('text-red-600');
           status.classList.add('text-accent');
           status.textContent = 'תודה! קיבלנו את הפרטים ונחזור אליכם בהקדם לתיאום אימון ניסיון.';
