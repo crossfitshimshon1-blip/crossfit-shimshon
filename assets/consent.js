@@ -97,7 +97,7 @@
       '<h2 id="cfs-consent-title">האתר משתמש בעוגיות</h2>' +
       '<p>אנחנו משתמשים רק באחסון הדרוש לתפקוד האתר (למשל שמירת הגדרות הנגישות שבחרתם) ולא בעוגיות פרסום או מעקב. ' +
       'המפה באתר מוצגת באמצעות Google Maps, שעשויה לשמור עוגיות משלה, ולכן נטען אותה רק באישורכם. ' +
-      '<a href="privacy.html">למדיניות הפרטיות</a></p>' +
+      '<a href="/privacy">למדיניות הפרטיות</a></p>' +
       '<div class="cfs-actions">' +
       '<button type="button" class="cfs-all">אישור הכל</button>' +
       '<button type="button" class="cfs-ess">חיוניות בלבד</button>' +
